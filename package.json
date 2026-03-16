@@ -1,0 +1,20 @@
+{
+  "name": "dida365-cli",
+  "version": "1.0.0",
+  "description": "滴答清单 (Dida365) CLI - 原生支持中文滴答清单的 OpenClaw Skill",
+  "type": "module",
+  "scripts": {
+    "dida": "tsx scripts/dida.ts"
+  },
+  "keywords": ["dida365", "ticktick", "todo", "滴答清单", "clawhub"],
+  "author": "Roy (forked from ticktick-cli)",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0",
+    "open": "^10.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "@types/node": "^20.0.0"
+  }
+}
