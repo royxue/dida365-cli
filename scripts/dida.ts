@@ -9,6 +9,7 @@ import { listsCommand } from "./commands/lists.ts";
 import { tasksCommand } from "./commands/tasks.ts";
 import { taskCreateCommand, taskUpdateCommand } from "./commands/task.ts";
 import { completeCommand } from "./commands/complete.ts";
+import { moveCommand } from "./commands/move.ts";
 import { authCommand } from "./commands/auth.ts";
 
 const program = new Command();
@@ -66,6 +67,13 @@ program
   .description("完成任务")
   .option("--list <name>", "指定项目")
   .action(completeCommand);
+
+// Move 命令（删除+重建模拟移动）
+program
+  .command("move <task> <project>")
+  .description("移动任务到其他项目（通过删除+重建模拟）")
+  .option("--json", "JSON 格式输出")
+  .action(moveCommand);
 
 // Auth 命令
 program
