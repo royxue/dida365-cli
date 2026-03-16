@@ -4,19 +4,15 @@ interface CompleteOptions {
   list?: string;
 }
 
-// 检查是否是24位十六进制ID
-function isTaskId(str: string): boolean {
-  return /^[a-f0-9]{24}$/i.test(str);
-}
-
 export async function completeCommand(
   name: string,
   options: CompleteOptions
 ): Promise<void> {
   try {
-    let found: { task: { id: string; title: string }; projectId: string } | undefined;
-
-    if (isTaskId(name) && !options.list) {
+    const isId = /^[a-f0-9]{24}$/i.test(name);
+    
+    let found;
+    if (isId && !options.list) {
       found = await api.findTaskById(name);
     } else {
       found = await api.findTaskByTitle(name, options.list);
@@ -27,8 +23,10 @@ export async function completeCommand(
       process.exit(1);
     }
 
-    await api.completeTask(found.projectId, found.task.id);
-    console.log(`✅ 已完成: "${found.task.title}"`);
+    const { task, projectId } = found;
+
+    await api.completeTask(projectId, task.id);
+    console.log(`\n✅ 已完成: "${task.title}"\n`);
   } catch (error) {
     console.error(`❌ 错误: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

@@ -22,9 +22,10 @@ export async function authCommand(options: AuthOptions): Promise<void> {
     if (options.status) {
       const isAuthed = await checkAuth();
       if (isAuthed) {
-        console.log("✅ 已认证到滴答清单");
+        console.log("\n✅ 已认证\n");
       } else {
-        console.log("❌ 未认证");
+        console.log("\n❌ 未认证\n");
+        process.exit(1);
       }
       return;
     }
@@ -35,8 +36,10 @@ export async function authCommand(options: AuthOptions): Promise<void> {
       return;
     }
 
-    // 默认：尝试认证（如果已有凭证）
-    await authenticate();
+    console.log("\n用法:");
+    console.log("  首次认证: npx tsx scripts/dida.ts auth --client-id <ID> --client-secret <SECRET>");
+    console.log("  查看状态: npx tsx scripts/dida.ts auth --status");
+    console.log("  登出:     npx tsx scripts/dida.ts auth --logout\n");
   } catch (error) {
     console.error(`❌ 错误: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

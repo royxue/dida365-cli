@@ -28,10 +28,10 @@ function parseDueDate(dueStr: string): string {
     return d.toISOString().replace("Z", "+0000");
   };
 
-  if (lowerDue === "today" || lowerDue === "今天") {
+  if (lowerDue === "today") {
     return toEndOfDay(now);
   }
-  if (lowerDue === "tomorrow" || lowerDue === "明天") {
+  if (lowerDue === "tomorrow") {
     now.setDate(now.getDate() + 1);
     return toEndOfDay(now);
   }
@@ -48,7 +48,7 @@ function parseDueDate(dueStr: string): string {
     return parsed.toISOString().replace("Z", "+0000");
   }
 
-  throw new Error(`无效的日期格式: ${dueStr}。尝试 'today', 'tomorrow', 'in 3 days', 或 YYYY-MM-DD`);
+  throw new Error(`无效的日期格式: ${dueStr}。请使用 'today', 'tomorrow', 'in 3 days', 或 YYYY-MM-DD`);
 }
 
 export async function taskCreateCommand(
@@ -57,7 +57,7 @@ export async function taskCreateCommand(
 ): Promise<void> {
   try {
     if (!options.list) {
-      console.error("❌ 创建任务需要指定 --list 项目名");
+      console.error("❌ 创建任务需要指定项目: --list <项目名>");
       process.exit(1);
     }
 
@@ -73,23 +73,16 @@ export async function taskCreateCommand(
     };
 
     if (options.content) input.content = options.content;
-
     if (options.priority) {
       const priority = PRIORITY_MAP[options.priority.toLowerCase()];
       if (priority === undefined) {
-        console.error(`❌ 无效的优先级: ${options.priority}。使用 none, low, medium, 或 high`);
+        console.error(`❌ 无效的优先级: ${options.priority}。请使用 none, low, medium, 或 high`);
         process.exit(1);
       }
       input.priority = priority;
     }
-
-    if (options.due) {
-      input.dueDate = parseDueDate(options.due);
-    }
-
-    if (options.tag?.length) {
-      input.tags = options.tag;
-    }
+    if (options.due) input.dueDate = parseDueDate(options.due);
+    if (options.tag) input.tags = options.tag;
 
     const task = await api.createTask(input);
 
@@ -98,21 +91,17 @@ export async function taskCreateCommand(
       return;
     }
 
-    console.log(`✅ 任务已创建: "${task.title}"`);
+    console.log(`\n✅ 任务已创建: "${task.title}"`);
     console.log(`   ID: ${task.id}`);
     console.log(`   项目: ${project.name}`);
     if (task.dueDate) {
       console.log(`   截止: ${new Date(task.dueDate).toLocaleDateString()}`);
     }
+    console.log("");
   } catch (error) {
     console.error(`❌ 错误: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
-}
-
-// 检查是否是24位十六进制ID
-function isTaskId(str: string): boolean {
-  return /^[a-f0-9]{24}$/i.test(str);
 }
 
 export async function taskUpdateCommand(
@@ -120,9 +109,10 @@ export async function taskUpdateCommand(
   options: TaskUpdateOptions
 ): Promise<void> {
   try {
-    let found: { task: { id: string; title: string }; projectId: string } | undefined;
-
-    if (isTaskId(taskNameOrId) && !options.list) {
+    const isId = /^[a-f0-9]{24}$/i.test(taskNameOrId);
+    
+    let found;
+    if (isId && !options.list) {
       found = await api.findTaskById(taskNameOrId);
     } else {
       found = await api.findTaskByTitle(taskNameOrId, options.list);
@@ -141,7 +131,6 @@ export async function taskUpdateCommand(
     };
 
     if (options.content !== undefined) input.content = options.content;
-
     if (options.priority) {
       const priority = PRIORITY_MAP[options.priority.toLowerCase()];
       if (priority === undefined) {
@@ -150,14 +139,8 @@ export async function taskUpdateCommand(
       }
       input.priority = priority;
     }
-
-    if (options.due) {
-      input.dueDate = parseDueDate(options.due);
-    }
-
-    if (options.tag?.length) {
-      input.tags = options.tag;
-    }
+    if (options.due) input.dueDate = parseDueDate(options.due);
+    if (options.tag) input.tags = options.tag;
 
     const updated = await api.updateTask(input);
 
@@ -166,8 +149,9 @@ export async function taskUpdateCommand(
       return;
     }
 
-    console.log(`✅ 任务已更新: "${updated.title}"`);
+    console.log(`\n✅ 任务已更新: "${updated.title}"`);
     console.log(`   ID: ${updated.id}`);
+    console.log("");
   } catch (error) {
     console.error(`❌ 错误: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
